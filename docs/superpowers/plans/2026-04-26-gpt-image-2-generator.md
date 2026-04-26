@@ -12,6 +12,48 @@
 
 ---
 
+## Aesthetic Direction: "Darkroom Editorial"
+
+The visual identity is a warm-dark photographic studio. The image is always the hero — chrome is muted, typography carries the personality, and a single sodium-vapor orange is the only chromatic accent. This direction is non-negotiable; every component task below must use these tokens and patterns rather than generic Tailwind defaults.
+
+**Color tokens** (defined in `tailwind.config.js` under `theme.extend.colors.app`):
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `bg` | `#0d0d0c` | Body background, top-level canvas |
+| `surface` | `#171513` | Sidebar, raised panels |
+| `surface-2` | `#1f1c19` | Cards, hovered rows |
+| `border` | `#2a2724` | Hairline dividers |
+| `border-strong` | `#3a3631` | Active/focused borders |
+| `text` | `#f1ebe0` | Primary text on dark |
+| `muted` | `#867f74` | Secondary text, meta |
+| `dim` | `#5a544c` | Tertiary text, placeholders |
+| `accent` | `#ff6a1a` | CTA, active state, single bold accent |
+| `accent-soft` | `#ffa56b` | Hover state of accent |
+| `danger` | `#e8553e` | Errors, destructive |
+
+**Typography:**
+- Display: **Fraunces** (variable serif, used italic for headings — characterful, editorial)
+- Body / UI: **Geist** (modern neutral sans, no Inter)
+- Mono: **Geist Mono** (technical data — duration, cost, tokens, sizes)
+
+Loaded via Google Fonts in `index.html`. Tailwind exposes them as `font-display`, `font-sans`, `font-mono`.
+
+**Recurring patterns** (reuse across components):
+- **Section labels:** `text-[11px] uppercase tracking-[0.18em] font-mono text-app-muted`
+- **Hero headings:** `font-display italic text-app-text` with optical sizes via `font-variation-settings: "opsz" 144`
+- **Inputs:** bottom-border-only on dark surface, no boxes. Class pattern: `bg-transparent border-0 border-b border-app-border focus:border-app-accent focus:outline-none px-0 py-2 text-app-text placeholder:text-app-dim font-sans`
+- **Slab buttons (primary CTA):** `bg-app-accent hover:bg-app-accent-soft text-app-bg font-mono text-xs uppercase tracking-[0.22em] px-6 py-3 transition-colors disabled:bg-app-border disabled:text-app-dim disabled:cursor-not-allowed`
+- **Ghost buttons:** `border border-app-border hover:border-app-border-strong text-app-text font-mono text-[11px] uppercase tracking-[0.18em] px-3 py-1.5`
+- **Mono numerics (cost/duration):** `font-mono text-app-muted` with feature settings `font-variant-numeric: tabular-nums`
+- **Card hover:** background steps from `bg-app-surface` to `bg-app-surface-2`; selected adds `ring-1 ring-app-accent/40`
+- **Hairline dividers:** `border-app-border` (1px), used liberally instead of background fills
+- **No rounded-full / no rounded-2xl.** Only sharp corners (`rounded-none`) or hairline `rounded-sm` (2px). Photographic frames are rectangular.
+
+Implementation tasks below show the exact className strings that realize this direction. If a task lists a className you don't recognize (e.g. `bg-app-bg`), it refers to a token from this section — do not substitute generic Tailwind colors.
+
+---
+
 ## File Structure
 
 Files this plan creates (relative to repo root):
@@ -186,9 +228,15 @@ import 'fake-indexeddb/auto';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>gpt-image-2 Generator</title>
+    <title>gpt-image-2 · darkroom</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+    />
   </head>
-  <body class="bg-neutral-50 text-neutral-900">
+  <body class="bg-app-bg text-app-text">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
@@ -220,7 +268,7 @@ createRoot(document.getElementById('root')!).render(
 
 ```tsx
 export default function App() {
-  return <div className="p-4">Loading...</div>;
+  return <div className="p-4 font-sans text-app-text">Loading...</div>;
 }
 ```
 
@@ -255,7 +303,7 @@ git commit -m "chore: scaffold Vite + React + TypeScript project"
 
 ---
 
-## Task 2: Configure Tailwind CSS
+## Task 2: Configure Tailwind CSS with darkroom theme
 
 **Files:**
 - Create: `tailwind.config.js`, `postcss.config.js`, `src/index.css`
@@ -266,7 +314,34 @@ git commit -m "chore: scaffold Vite + React + TypeScript project"
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
-  theme: { extend: {} },
+  theme: {
+    extend: {
+      colors: {
+        app: {
+          bg: '#0d0d0c',
+          surface: '#171513',
+          'surface-2': '#1f1c19',
+          border: '#2a2724',
+          'border-strong': '#3a3631',
+          text: '#f1ebe0',
+          muted: '#867f74',
+          dim: '#5a544c',
+          accent: '#ff6a1a',
+          'accent-soft': '#ffa56b',
+          danger: '#e8553e',
+        },
+      },
+      fontFamily: {
+        display: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      letterSpacing: {
+        label: '0.18em',
+        slab: '0.22em',
+      },
+    },
+  },
   plugins: [],
 };
 ```
@@ -289,21 +364,77 @@ export default {
 @tailwind components;
 @tailwind utilities;
 
-html, body, #root {
-  height: 100%;
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    background-color: #0d0d0c;
+    color: #f1ebe0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Variable-font axes — give Fraunces editorial weight at large sizes */
+  .font-display {
+    font-variation-settings: 'opsz' 144;
+  }
+  /* Tabular numerics for technical data */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Custom selection */
+  ::selection {
+    background-color: #ff6a1a;
+    color: #0d0d0c;
+  }
+  /* Subtle scrollbar that doesn't fight the dark theme */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2724;
+    border: 2px solid #0d0d0c;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3631;
+  }
+}
+
+@layer components {
+  /* Reusable label style — small mono uppercase, used across forms */
+  .label-eyebrow {
+    @apply text-[11px] uppercase tracking-label font-mono text-app-muted;
+  }
+  /* Bottom-border-only input — used for textareas, text inputs, selects */
+  .input-line {
+    @apply bg-transparent border-0 border-b border-app-border focus:border-app-accent focus:outline-none px-0 py-2 text-app-text placeholder:text-app-dim font-sans w-full;
+  }
+  /* Primary slab CTA */
+  .btn-slab {
+    @apply bg-app-accent hover:bg-app-accent-soft text-app-bg font-mono text-xs uppercase tracking-slab px-6 py-3 transition-colors disabled:bg-app-border disabled:text-app-dim disabled:cursor-not-allowed;
+  }
+  /* Ghost / secondary action */
+  .btn-ghost {
+    @apply border border-app-border hover:border-app-border-strong text-app-text font-mono text-[11px] uppercase tracking-label px-3 py-1.5 transition-colors;
+  }
 }
 ```
 
 - [ ] **Step 4: Verify dev server starts**
 
 Run: `npm run dev` (Ctrl+C after confirming it serves on localhost)
-Expected: Vite prints `Local: http://localhost:5173/` and the page shows "Loading..." with `bg-neutral-50` background.
+Expected: Vite prints `Local: http://localhost:5173/`. The page shows "Loading..." in Geist on the warm-black `#0d0d0c` background.
 
 - [ ] **Step 5: Commit**
 
 ```bash
 git add tailwind.config.js postcss.config.js src/index.css
-git commit -m "chore: configure Tailwind CSS"
+git commit -m "chore: configure Tailwind with darkroom-editorial theme"
 ```
 
 ---
@@ -941,24 +1072,32 @@ type Props = {
 
 export function ApiKeyBar({ apiKey, onChange }: Props) {
   return (
-    <div className="flex items-center gap-3 border-b border-neutral-200 bg-white px-4 py-2">
-      <label htmlFor="api-key" className="text-sm font-medium text-neutral-700">
-        OpenAI API Key
-      </label>
-      <input
-        id="api-key"
-        type="password"
-        autoComplete="off"
-        spellCheck={false}
-        value={apiKey}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="sk-..."
-        className="flex-1 rounded border border-neutral-300 px-2 py-1 text-sm focus:border-neutral-500 focus:outline-none"
-      />
-      <span className="text-xs text-neutral-500">
-        메모리에만 보관 · 새로고침 시 사라짐
+    <header className="flex items-center gap-6 border-b border-app-border bg-app-bg px-6 py-3">
+      <div className="flex items-baseline gap-2">
+        <span className="font-display italic text-lg leading-none text-app-text">
+          gpt·image·2
+        </span>
+        <span className="label-eyebrow">darkroom</span>
+      </div>
+      <div className="flex flex-1 items-center gap-3">
+        <label htmlFor="api-key" className="label-eyebrow shrink-0">
+          OpenAI Key
+        </label>
+        <input
+          id="api-key"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          value={apiKey}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="sk-…"
+          className="input-line font-mono text-sm flex-1"
+        />
+      </div>
+      <span className="font-display italic text-xs text-app-muted shrink-0">
+        held in memory only
       </span>
-    </div>
+    </header>
   );
 }
 ```
@@ -1013,13 +1152,13 @@ export function ReferenceImagesUploader({ files, onChange, disabled }: Props) {
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-sm font-medium text-neutral-700">
-          레퍼런스 이미지 ({files.length})
+      <div className="mb-3 flex items-baseline justify-between border-b border-app-border pb-2">
+        <span className="label-eyebrow">
+          plates · <span className="text-app-text">{files.length.toString().padStart(2, '0')}</span>
         </span>
         {!disabled && (
-          <label className="cursor-pointer rounded border border-neutral-300 bg-white px-3 py-1 text-sm hover:bg-neutral-100">
-            추가
+          <label className="cursor-pointer btn-ghost">
+            + add
             <input
               type="file"
               accept="image/*"
@@ -1031,19 +1170,34 @@ export function ReferenceImagesUploader({ files, onChange, disabled }: Props) {
         )}
       </div>
       {urls.length === 0 ? (
-        <div className="rounded border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-sm text-neutral-500">
-          이미지를 1장 이상 추가하세요
-        </div>
+        <label className="block cursor-pointer border border-dashed border-app-border bg-app-surface px-6 py-12 text-center transition-colors hover:border-app-border-strong">
+          <span className="font-display italic text-app-muted">
+            drop reference plates here
+          </span>
+          <span className="mt-1 block label-eyebrow text-app-dim">
+            png · jpeg · webp
+          </span>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={handlePicked}
+          />
+        </label>
       ) : (
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-px bg-app-border">
           {urls.map((u, i) => (
-            <div key={u} className="group relative aspect-square overflow-hidden rounded border border-neutral-200">
+            <div key={u} className="group relative aspect-square overflow-hidden bg-app-surface">
               <img src={u} alt="" className="h-full w-full object-cover" />
+              <span className="absolute left-1.5 top-1.5 font-mono text-[10px] tracking-label text-app-text/80 mix-blend-difference">
+                {(i + 1).toString().padStart(2, '0')}
+              </span>
               {!disabled && (
                 <button
                   type="button"
                   onClick={() => removeAt(i)}
-                  className="absolute right-1 top-1 hidden h-6 w-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+                  className="absolute right-1.5 top-1.5 hidden h-6 w-6 items-center justify-center bg-app-bg/80 text-app-text hover:bg-app-danger hover:text-app-bg group-hover:flex"
                   aria-label="이미지 제거"
                 >
                   ×
@@ -1099,17 +1253,23 @@ function formatCost(usd: number): string {
 }
 
 export function MetaBar({ durationMs, costUsd, quality, size, createdAt, className }: Props) {
-  const parts = [
-    `⏱ ${formatDuration(durationMs)}`,
-    formatCost(costUsd),
-    quality,
-    size,
-    createdAt ? new Date(createdAt).toLocaleString() : null,
-  ].filter(Boolean);
+  const parts: { label: string; value: string }[] = [
+    { label: 'time', value: formatDuration(durationMs) },
+    { label: 'cost', value: formatCost(costUsd) },
+  ];
+  if (quality) parts.push({ label: 'q', value: quality });
+  if (size) parts.push({ label: 'size', value: size });
+  if (createdAt) {
+    const d = new Date(createdAt);
+    parts.push({ label: 'at', value: d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) });
+  }
   return (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 ${className ?? ''}`}>
+    <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-[11px] ${className ?? ''}`}>
       {parts.map((p, i) => (
-        <span key={i}>{p}</span>
+        <span key={i} className="inline-flex items-baseline gap-1">
+          <span className="text-app-dim uppercase tracking-label">{p.label}</span>
+          <span className="text-app-text">{p.value}</span>
+        </span>
       ))}
     </div>
   );
@@ -1272,76 +1432,86 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
     apiKey.trim().length > 0 && prompt.trim().length > 0 && files.length > 0 && !loading;
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
-      <h2 className="text-lg font-semibold">새 이미지 만들기</h2>
-
-      <ReferenceImagesUploader files={files} onChange={setFiles} disabled={loading} />
-
+    <div className="flex h-full flex-col gap-8 overflow-y-auto bg-app-bg px-10 py-8">
       <div>
-        <label htmlFor="prompt" className="mb-1 block text-sm font-medium text-neutral-700">
+        <span className="label-eyebrow">composition · 001</span>
+        <h2 className="mt-2 font-display italic text-4xl leading-none text-app-text">
+          new exposure
+        </h2>
+      </div>
+
+      <section>
+        <ReferenceImagesUploader files={files} onChange={setFiles} disabled={loading} />
+      </section>
+
+      <section>
+        <label htmlFor="prompt" className="label-eyebrow mb-2 block">
           프롬프트
         </label>
         <textarea
           id="prompt"
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          rows={5}
+          rows={4}
           disabled={loading}
-          className="w-full rounded border border-neutral-300 p-2 text-sm focus:border-neutral-500 focus:outline-none disabled:bg-neutral-100"
-          placeholder="예: 사진처럼 자연스러운 광원으로 합성해 주세요"
+          className="input-line resize-none font-display italic text-2xl leading-snug placeholder:not-italic placeholder:font-sans placeholder:text-base"
+          placeholder="describe the composition you want…"
         />
-      </div>
+      </section>
 
-      <div className="flex gap-4">
-        <div className="flex-1">
-          <label htmlFor="quality" className="mb-1 block text-sm font-medium text-neutral-700">
-            Quality
+      <section className="grid grid-cols-2 gap-px bg-app-border">
+        <div className="flex items-baseline justify-between bg-app-bg px-1 py-2">
+          <label htmlFor="quality" className="label-eyebrow">
+            quality
           </label>
           <select
             id="quality"
             value={quality}
             onChange={(e) => setQuality(e.target.value as Quality)}
             disabled={loading}
-            className="w-full rounded border border-neutral-300 px-2 py-1 text-sm"
+            className="bg-transparent font-mono text-sm uppercase tracking-label text-app-text focus:outline-none"
           >
             {QUALITIES.map((q) => (
-              <option key={q} value={q}>{q}</option>
+              <option key={q} value={q} className="bg-app-surface">{q}</option>
             ))}
           </select>
         </div>
-        <div className="flex-1">
-          <label htmlFor="size" className="mb-1 block text-sm font-medium text-neutral-700">
-            Size
+        <div className="flex items-baseline justify-between bg-app-bg px-1 py-2">
+          <label htmlFor="size" className="label-eyebrow">
+            size
           </label>
           <select
             id="size"
             value={size}
             onChange={(e) => setSize(e.target.value as SizeOption)}
             disabled={loading}
-            className="w-full rounded border border-neutral-300 px-2 py-1 text-sm"
+            className="bg-transparent font-mono text-sm uppercase tracking-label text-app-text focus:outline-none"
           >
             {SIZES.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s} className="bg-app-surface">{s}</option>
             ))}
           </select>
         </div>
-      </div>
+      </section>
 
       {error && (
-        <div className="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="border-l-2 border-app-danger bg-app-surface px-4 py-3 font-mono text-sm text-app-danger">
+          <span className="label-eyebrow text-app-danger mr-2">error</span>
           {error}
         </div>
       )}
 
-      <div className="mt-auto flex items-center justify-end gap-3">
-        {loading && <span className="text-sm text-neutral-500">생성 중...</span>}
+      <div className="mt-auto flex items-center justify-between border-t border-app-border pt-6">
+        <span className="font-display italic text-app-muted">
+          {loading ? 'developing…' : 'ready when you are'}
+        </span>
         <button
           type="button"
           disabled={!canGenerate}
           onClick={() => onGenerate({ prompt, referenceImages: files, quality, size })}
-          className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-300"
+          className="btn-slab"
         >
-          Generate
+          {loading ? 'generating' : 'generate'}
         </button>
       </div>
     </div>
@@ -1384,48 +1554,58 @@ export function ResultView({ record, onNew }: Props) {
   const resultUrl = useObjectUrl(record.resultImage);
   const refUrls = useObjectUrls(record.referenceImages);
 
+  const idShort = record.id.slice(0, 8);
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">결과</h2>
-        <button
-          type="button"
-          onClick={onNew}
-          className="rounded bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800"
-        >
-          새로 만들기
+    <div className="flex h-full flex-col gap-8 overflow-y-auto bg-app-bg px-10 py-8">
+      <div className="flex items-baseline justify-between">
+        <div>
+          <span className="label-eyebrow">print · {idShort}</span>
+          <h2 className="mt-2 font-display italic text-4xl leading-none text-app-text">
+            developed
+          </h2>
+        </div>
+        <button type="button" onClick={onNew} className="btn-slab">
+          new exposure
         </button>
       </div>
 
       {resultUrl && (
-        <div className="overflow-hidden rounded border border-neutral-200 bg-white">
-          <img src={resultUrl} alt="결과 이미지" className="block max-h-[60vh] w-full object-contain" />
-        </div>
+        <figure className="border border-app-border bg-app-surface p-4">
+          <img
+            src={resultUrl}
+            alt="결과 이미지"
+            className="block max-h-[60vh] w-full object-contain"
+          />
+          <figcaption className="mt-4 border-t border-app-border pt-3">
+            <MetaBar
+              durationMs={record.durationMs}
+              costUsd={record.costUsd}
+              quality={record.quality}
+              size={record.size}
+              createdAt={record.createdAt}
+            />
+          </figcaption>
+        </figure>
       )}
 
-      <MetaBar
-        durationMs={record.durationMs}
-        costUsd={record.costUsd}
-        quality={record.quality}
-        size={record.size}
-        createdAt={record.createdAt}
-      />
-
       <section>
-        <h3 className="mb-1 text-sm font-medium text-neutral-700">프롬프트</h3>
-        <p className="whitespace-pre-wrap rounded border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-800">
+        <span className="label-eyebrow">프롬프트</span>
+        <p className="mt-3 whitespace-pre-wrap font-display italic text-2xl leading-snug text-app-text">
           {record.prompt}
         </p>
       </section>
 
       <section>
-        <h3 className="mb-2 text-sm font-medium text-neutral-700">
-          레퍼런스 이미지 ({refUrls.length})
-        </h3>
-        <div className="grid grid-cols-4 gap-2">
+        <span className="label-eyebrow">
+          레퍼런스 plates · {refUrls.length.toString().padStart(2, '0')}
+        </span>
+        <div className="mt-3 grid grid-cols-4 gap-px bg-app-border">
           {refUrls.map((u, i) => (
-            <div key={i} className="aspect-square overflow-hidden rounded border border-neutral-200">
+            <div key={i} className="relative aspect-square overflow-hidden bg-app-surface">
               <img src={u} alt="" className="h-full w-full object-cover" />
+              <span className="absolute left-1.5 top-1.5 font-mono text-[10px] tracking-label text-app-text/80 mix-blend-difference">
+                {(i + 1).toString().padStart(2, '0')}
+              </span>
             </div>
           ))}
         </div>
@@ -1534,18 +1714,25 @@ export function HistoryCard({ record, selected, onSelect, onDelete }: Props) {
         type="button"
         onClick={() => onSelect(record.id)}
         aria-label={record.prompt}
-        className={`flex w-full gap-3 rounded border p-2 text-left transition ${
+        className={`flex w-full gap-3 border p-2 text-left transition ${
           selected
-            ? 'border-neutral-900 bg-neutral-100'
-            : 'border-neutral-200 bg-white hover:bg-neutral-50'
+            ? 'border-app-accent bg-app-surface-2'
+            : 'border-transparent bg-app-surface hover:bg-app-surface-2'
         }`}
       >
-        <div className="h-14 w-14 shrink-0 overflow-hidden rounded bg-neutral-200">
+        <div className="relative h-16 w-16 shrink-0 overflow-hidden bg-app-bg">
           {url && <img src={url} alt="" className="h-full w-full object-cover" />}
+          {selected && <span className="absolute inset-0 ring-1 ring-inset ring-app-accent" />}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-sm text-neutral-800">{record.prompt}</p>
-          <MetaBar durationMs={record.durationMs} costUsd={record.costUsd} className="mt-1" />
+          <p className="line-clamp-2 font-display italic text-sm leading-snug text-app-text">
+            {record.prompt}
+          </p>
+          <MetaBar
+            durationMs={record.durationMs}
+            costUsd={record.costUsd}
+            className="mt-1.5"
+          />
         </div>
       </button>
       <button
@@ -1555,7 +1742,7 @@ export function HistoryCard({ record, selected, onSelect, onDelete }: Props) {
           onDelete(record.id);
         }}
         aria-label="삭제"
-        className="absolute right-1 top-1 hidden h-6 w-6 items-center justify-center rounded bg-black/60 text-white group-hover:flex"
+        className="absolute right-1 top-1 hidden h-6 w-6 items-center justify-center bg-app-bg/90 text-app-text transition-colors hover:bg-app-danger hover:text-app-bg group-hover:flex"
       >
         ×
       </button>
@@ -1600,26 +1787,28 @@ type Props = {
 
 export function Sidebar({ items, loading, selectedId, onSelect, onNew, onDelete }: Props) {
   return (
-    <aside className="flex h-full w-80 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50">
-      <div className="flex items-center justify-between border-b border-neutral-200 px-3 py-2">
-        <h1 className="text-sm font-semibold">히스토리</h1>
-        <button
-          type="button"
-          onClick={onNew}
-          className="rounded bg-neutral-900 px-2 py-1 text-xs font-medium text-white hover:bg-neutral-800"
-        >
-          + 새로 만들기
+    <aside className="flex h-full w-80 shrink-0 flex-col border-r border-app-border bg-app-bg">
+      <div className="flex items-baseline justify-between border-b border-app-border px-4 py-3">
+        <div>
+          <span className="label-eyebrow">contact sheet</span>
+          <p className="mt-1 font-display italic text-app-text">
+            {loading ? '…' : items.length === 0 ? 'empty' : `${items.length} prints`}
+          </p>
+        </div>
+        <button type="button" onClick={onNew} className="btn-ghost">
+          + new
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-2">
+      <div className="flex-1 overflow-y-auto px-3 py-3">
         {loading ? (
-          <p className="p-4 text-center text-xs text-neutral-500">불러오는 중...</p>
+          <p className="px-2 py-6 text-center label-eyebrow">developing…</p>
         ) : items.length === 0 ? (
-          <p className="p-4 text-center text-xs text-neutral-500">
-            아직 생성한 이미지가 없습니다
-          </p>
+          <div className="px-2 py-12 text-center">
+            <p className="font-display italic text-app-muted">no prints yet</p>
+            <p className="mt-1 label-eyebrow">create your first exposure</p>
+          </div>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
             {items.map((r) => (
               <li key={r.id}>
                 <HistoryCard
@@ -1716,7 +1905,7 @@ export default function App() {
     mode.kind === 'view' ? items.find((r) => r.id === mode.id) ?? null : null;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-app-bg text-app-text font-sans">
       <ApiKeyBar apiKey={apiKey} onChange={setApiKey} />
       <div className="flex flex-1 overflow-hidden">
         <Sidebar
@@ -1730,7 +1919,7 @@ export default function App() {
           }}
           onDelete={handleDelete}
         />
-        <main className="flex-1 overflow-hidden bg-white">
+        <main className="flex-1 overflow-hidden bg-app-bg">
           {mode.kind === 'new' || !selected ? (
             <EditorView
               apiKey={apiKey}
