@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export function useObjectUrl(blob: Blob | null | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
@@ -15,17 +15,40 @@ export function useObjectUrl(blob: Blob | null | undefined): string | null {
 }
 
 export function useObjectUrls(blobs: Blob[] | null | undefined): string[] {
+  const cache = useRef<Map<Blob, string>>(new Map());
   const [urls, setUrls] = useState<string[]>([]);
+
   useEffect(() => {
-    if (!blobs || blobs.length === 0) {
-      setUrls([]);
-      return;
+    const incoming = new Set(blobs ?? []);
+    // Revoke URLs for blobs no longer present
+    for (const [blob, url] of cache.current) {
+      if (!incoming.has(blob)) {
+        URL.revokeObjectURL(url);
+        cache.current.delete(blob);
+      }
     }
-    const next = blobs.map((b) => URL.createObjectURL(b));
+    // Create URLs for new blobs
+    const next = (blobs ?? []).map((blob) => {
+      let url = cache.current.get(blob);
+      if (!url) {
+        url = URL.createObjectURL(blob);
+        cache.current.set(blob, url);
+      }
+      return url;
+    });
     setUrls(next);
-    return () => {
-      next.forEach((u) => URL.revokeObjectURL(u));
-    };
   }, [blobs]);
+
+  // Revoke everything on unmount
+  useEffect(() => {
+    const map = cache.current;
+    return () => {
+      for (const url of map.values()) {
+        URL.revokeObjectURL(url);
+      }
+      map.clear();
+    };
+  }, []);
+
   return urls;
 }

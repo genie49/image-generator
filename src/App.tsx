@@ -18,6 +18,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const handleGenerate = async (input: EditorSubmit) => {
+    if (generating) return;
     setError(null);
     setGenerating(true);
     try {

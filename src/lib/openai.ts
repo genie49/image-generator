@@ -68,8 +68,7 @@ export async function editImage(input: EditImageInput): Promise<EditImageOutput>
     throw new Error('OpenAI response missing b64_json');
   }
   const resultImage = base64ToBlob(b64, 'image/png');
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const usage = normalizeUsage((response as any).usage);
+  const usage = normalizeUsage((response as { usage?: RawUsage }).usage);
   const costUsd = computeCost(usage);
   return { resultImage, durationMs, usage, costUsd };
 }

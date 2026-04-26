@@ -13,7 +13,8 @@ function formatDuration(ms: number): string {
 }
 
 function formatCost(usd: number): string {
-  return `$${usd.toFixed(usd < 0.01 ? 4 : 3)}`;
+  if (usd < 1) return `$${usd.toFixed(4)}`;
+  return `$${usd.toFixed(2)}`;
 }
 
 export function MetaBar({ durationMs, costUsd, quality, size, createdAt, className }: Props) {
