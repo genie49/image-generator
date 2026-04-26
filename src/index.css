@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+  }
+  body {
+    font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    background-color: #0d0d0c;
+    color: #f1ebe0;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Variable-font axes — give Fraunces editorial weight at large sizes */
+  .font-display {
+    font-variation-settings: 'opsz' 144;
+  }
+  /* Tabular numerics for technical data */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Custom selection */
+  ::selection {
+    background-color: #ff6a1a;
+    color: #0d0d0c;
+  }
+  /* Subtle scrollbar that doesn't fight the dark theme */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2724;
+    border: 2px solid #0d0d0c;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3631;
+  }
+}
+
+@layer components {
+  /* Reusable label style — small mono uppercase, used across forms */
+  .label-eyebrow {
+    @apply text-[11px] uppercase tracking-label font-mono text-app-muted;
+  }
+  /* Bottom-border-only input — used for textareas, text inputs, selects */
+  .input-line {
+    @apply bg-transparent border-0 border-b border-app-border focus:border-app-accent focus:outline-none px-0 py-2 text-app-text placeholder:text-app-dim font-sans w-full;
+  }
+  /* Primary slab CTA */
+  .btn-slab {
+    @apply bg-app-accent hover:bg-app-accent-soft text-app-bg font-mono text-xs uppercase tracking-slab px-6 py-3 transition-colors disabled:bg-app-border disabled:text-app-dim disabled:cursor-not-allowed;
+  }
+  /* Ghost / secondary action */
+  .btn-ghost {
+    @apply border border-app-border hover:border-app-border-strong text-app-text font-mono text-[11px] uppercase tracking-label px-3 py-1.5 transition-colors;
+  }
+}
