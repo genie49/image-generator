@@ -19,14 +19,14 @@ function formatCost(usd: number): string {
 
 export function MetaBar({ durationMs, costUsd, quality, size, createdAt, className }: Props) {
   const parts: { label: string; value: string }[] = [
-    { label: 'time', value: formatDuration(durationMs) },
-    { label: 'cost', value: formatCost(costUsd) },
+    { label: '시간', value: formatDuration(durationMs) },
+    { label: '비용', value: formatCost(costUsd) },
   ];
-  if (quality) parts.push({ label: 'q', value: quality });
-  if (size) parts.push({ label: 'size', value: size });
+  if (quality) parts.push({ label: '품질', value: quality });
+  if (size) parts.push({ label: '크기', value: size });
   if (createdAt) {
     const d = new Date(createdAt);
-    parts.push({ label: 'at', value: d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) });
+    parts.push({ label: '시각', value: d.toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) });
   }
   return (
     <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 font-mono text-[11px] ${className ?? ''}`}>

@@ -10,7 +10,6 @@ export function ApiKeyBar({ apiKey, onChange }: Props) {
         <span className="font-display italic text-lg leading-none text-app-text">
           gpt·image·2
         </span>
-        <span className="label-eyebrow">암실</span>
       </div>
       <div className="flex flex-1 items-center gap-3">
         <label htmlFor="api-key" className="label-eyebrow shrink-0">

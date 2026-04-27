@@ -16,13 +16,13 @@ export function ResultView({ record, onNew }: Props) {
     <div className="flex h-full flex-col gap-8 overflow-y-auto bg-app-bg px-10 py-8">
       <div className="flex items-baseline justify-between">
         <div>
-          <span className="label-eyebrow">print · {idShort}</span>
+          <span className="label-eyebrow">프린트 · {idShort}</span>
           <h2 className="mt-2 font-display italic text-4xl leading-none text-app-text">
-            developed
+            생성 완료
           </h2>
         </div>
         <button type="button" onClick={onNew} className="btn-slab">
-          new exposure
+          새 이미지
         </button>
       </div>
 
@@ -54,7 +54,7 @@ export function ResultView({ record, onNew }: Props) {
 
       <section>
         <span className="label-eyebrow">
-          레퍼런스 plates · {refUrls.length.toString().padStart(2, '0')}
+          레퍼런스 원본 · {refUrls.length.toString().padStart(2, '0')}
         </span>
         <div className="mt-3 grid grid-cols-4 gap-px bg-app-border">
           {refUrls.map((u, i) => (

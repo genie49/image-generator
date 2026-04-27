@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ReferenceImagesUploader } from './ReferenceImagesUploader';
 import type { Quality, SizeOption } from '../lib/types';
 
@@ -24,6 +24,20 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
   const [files, setFiles] = useState<File[]>([]);
   const [quality, setQuality] = useState<Quality>('auto');
   const [size, setSize] = useState<SizeOption>('auto');
+  const [elapsedMs, setElapsedMs] = useState(0);
+
+  useEffect(() => {
+    if (!loading) {
+      setElapsedMs(0);
+      return;
+    }
+    const start = performance.now();
+    setElapsedMs(0);
+    const id = window.setInterval(() => {
+      setElapsedMs(performance.now() - start);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [loading]);
 
   const canGenerate =
     apiKey.trim().length > 0 && prompt.trim().length > 0 && files.length > 0 && !loading;
@@ -33,7 +47,7 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
       <div>
         <span className="label-eyebrow">구도 · 001</span>
         <h2 className="mt-2 font-display italic text-4xl leading-none text-app-text">
-          새 노출
+          새 이미지
         </h2>
       </div>
 
@@ -59,7 +73,7 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
       <section className="grid grid-cols-2 gap-px bg-app-border">
         <div className="flex items-baseline justify-between bg-app-bg px-1 py-2">
           <label htmlFor="quality" className="label-eyebrow">
-            quality
+            품질
           </label>
           <select
             id="quality"
@@ -75,7 +89,7 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
         </div>
         <div className="flex items-baseline justify-between bg-app-bg px-1 py-2">
           <label htmlFor="size" className="label-eyebrow">
-            size
+            크기
           </label>
           <select
             id="size"
@@ -93,14 +107,23 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
 
       {error && (
         <div className="border-l-2 border-app-danger bg-app-surface px-4 py-3 font-mono text-sm text-app-danger">
-          <span className="label-eyebrow text-app-danger mr-2">error</span>
+          <span className="label-eyebrow text-app-danger mr-2">오류</span>
           {error}
         </div>
       )}
 
       <div className="mt-auto flex items-center justify-between border-t border-app-border pt-6">
         <span className="font-display italic text-app-muted">
-          {loading ? 'developing…' : 'ready when you are'}
+          {loading ? (
+            <>
+              현상 중…{' '}
+              <span className="font-mono not-italic text-app-text">
+                {(elapsedMs / 1000).toFixed(1)}s
+              </span>
+            </>
+          ) : (
+            '준비되면 시작하세요'
+          )}
         </span>
         <button
           type="button"
@@ -108,7 +131,7 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
           onClick={() => onGenerate({ prompt, referenceImages: files, quality, size })}
           className="btn-slab"
         >
-          {loading ? 'generating' : 'generate'}
+          {loading ? `생성 중 ${(elapsedMs / 1000).toFixed(1)}s` : '생성하기'}
         </button>
       </div>
     </div>

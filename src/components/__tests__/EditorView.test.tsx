@@ -17,7 +17,7 @@ describe('EditorView', () => {
         error={null}
       />,
     );
-    expect(screen.getByRole('button', { name: /generate/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /생성/ })).toBeDisabled();
   });
 
   it('disables generate button when prompt is empty', async () => {
@@ -31,11 +31,11 @@ describe('EditorView', () => {
       />,
     );
     // No image, no prompt → disabled
-    expect(screen.getByRole('button', { name: /generate/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /생성/ })).toBeDisabled();
 
     // Prompt only, still no image → still disabled
     await user.type(screen.getByLabelText(/프롬프트/), 'hello');
-    expect(screen.getByRole('button', { name: /generate/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /생성/ })).toBeDisabled();
   });
 
   it('enables generate when key + prompt + at least one image are present', async () => {
@@ -51,7 +51,7 @@ describe('EditorView', () => {
     await user.type(screen.getByLabelText(/프롬프트/), 'hello');
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(fileInput, [makeFile()]);
-    expect(screen.getByRole('button', { name: /generate/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /생성/ })).toBeEnabled();
   });
 
   it('calls onGenerate with current values on click', async () => {
@@ -68,7 +68,7 @@ describe('EditorView', () => {
     await user.type(screen.getByLabelText(/프롬프트/), 'a cat');
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     await user.upload(fileInput, [makeFile('ref.png')]);
-    await user.click(screen.getByRole('button', { name: /generate/i }));
+    await user.click(screen.getByRole('button', { name: /생성/ }));
     expect(onGenerate).toHaveBeenCalledTimes(1);
     const call = onGenerate.mock.calls[0][0];
     expect(call.prompt).toBe('a cat');

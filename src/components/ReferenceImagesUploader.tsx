@@ -49,11 +49,11 @@ export function ReferenceImagesUploader({ files, onChange, disabled }: Props) {
     <div onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
       <div className="mb-3 flex items-baseline justify-between border-b border-app-border pb-2">
         <span className="label-eyebrow">
-          plates · <span className="text-app-text">{files.length.toString().padStart(2, '0')}</span>
+          원본 · <span className="text-app-text">{files.length.toString().padStart(2, '0')}</span>
         </span>
         {!disabled && (
           <label className="cursor-pointer btn-ghost">
-            + add
+            + 추가
             <input
               type="file"
               accept="image/*"
@@ -73,7 +73,7 @@ export function ReferenceImagesUploader({ files, onChange, disabled }: Props) {
           }`}
         >
           <span className="font-display italic text-app-muted">
-            {dragOver ? 'release to add' : 'drop reference plates here'}
+            {dragOver ? '놓으면 추가됩니다' : '레퍼런스 원본을 여기로 끌어다 놓으세요'}
           </span>
           <span className="mt-1 block label-eyebrow text-app-dim">
             png · jpeg · webp
