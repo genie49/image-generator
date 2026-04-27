@@ -31,9 +31,9 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
   return (
     <div className="flex h-full flex-col gap-8 overflow-y-auto bg-app-bg px-10 py-8">
       <div>
-        <span className="label-eyebrow">composition · 001</span>
+        <span className="label-eyebrow">구도 · 001</span>
         <h2 className="mt-2 font-display italic text-4xl leading-none text-app-text">
-          new exposure
+          새 노출
         </h2>
       </div>
 
@@ -52,7 +52,7 @@ export function EditorView({ apiKey, loading, error, onGenerate }: Props) {
           rows={4}
           disabled={loading}
           className="input-line resize-none font-display italic text-2xl leading-snug placeholder:not-italic placeholder:font-sans placeholder:text-base"
-          placeholder="describe the composition you want…"
+          placeholder="원하는 구도를 설명해주세요…"
         />
       </section>
 

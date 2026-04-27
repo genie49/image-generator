@@ -5,17 +5,17 @@ export default {
     extend: {
       colors: {
         app: {
-          bg: '#0d0d0c',
-          surface: '#171513',
-          'surface-2': '#1f1c19',
-          border: '#2a2724',
-          'border-strong': '#3a3631',
-          text: '#f1ebe0',
-          muted: '#867f74',
-          dim: '#5a544c',
-          accent: '#ff6a1a',
-          'accent-soft': '#ffa56b',
-          danger: '#e8553e',
+          bg: '#faf7f0',
+          surface: '#ffffff',
+          'surface-2': '#f1ece1',
+          border: '#e3ddcf',
+          'border-strong': '#b6ae9c',
+          text: '#1a1714',
+          muted: '#6b6457',
+          dim: '#a8a08f',
+          accent: '#d4480a',
+          'accent-soft': '#ff7a35',
+          danger: '#bf3a22',
         },
       },
       fontFamily: {

@@ -10,11 +10,11 @@ export function ApiKeyBar({ apiKey, onChange }: Props) {
         <span className="font-display italic text-lg leading-none text-app-text">
           gpt·image·2
         </span>
-        <span className="label-eyebrow">darkroom</span>
+        <span className="label-eyebrow">암실</span>
       </div>
       <div className="flex flex-1 items-center gap-3">
         <label htmlFor="api-key" className="label-eyebrow shrink-0">
-          OpenAI Key
+          OpenAI 키
         </label>
         <input
           id="api-key"
@@ -23,12 +23,12 @@ export function ApiKeyBar({ apiKey, onChange }: Props) {
           spellCheck={false}
           value={apiKey}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="sk-…"
+          placeholder="sk-로 시작하는 키를 입력하세요"
           className="input-line font-mono text-sm flex-1"
         />
       </div>
       <span className="font-display italic text-xs text-app-muted shrink-0">
-        held in memory only
+        메모리에만 저장됩니다
       </span>
     </header>
   );
